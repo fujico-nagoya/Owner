@@ -21,7 +21,7 @@
             }
         }
     </script>
-    <!-- Babel Standalone (Fixed version to prevent .targets["esmodules"] error) -->
+    <!-- Babel Standalone -->
     <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
 
     <style>
@@ -669,7 +669,10 @@
             );
         };
 
-        const SavingsSection = ({ savings }) => {
+        const SavingsSection = ({ savings, delayedSavings, compareWithRenewal, renewalYear }) => {
+            const displaySavings = compareWithRenewal ? savings : delayedSavings;
+            const conditionText = compareWithRenewal ? "今すぐ直結化" : `${renewalYear}年後に直結化`;
+
             return (
                 <div className="bg-blue-50 rounded-2xl p-6 md:p-8 text-center border-2 border-blue-600 relative overflow-hidden group w-full">
                     <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 transition-transform duration-700">
@@ -680,13 +683,14 @@
                         <div className="text-left md:w-1/2">
                             <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full text-xs md:text-sm font-bold mb-3 shadow-sm bg-blue-600 text-white">
                                 <CheckCircle className="h-4 w-4" />
-                                直結化によるコスト削減効果
+                                {conditionText}によるコスト削減効果
                             </div>
                             <h3 className="text-slate-900 font-bold text-lg md:text-2xl mb-2 leading-tight">
                                 今後40年間で<br/>これだけお得になります
                             </h3>
                             <p className="text-xs text-slate-600 font-medium mb-4">
-                                浮いた管理費を修繕積立金やバリューアップ工事に回すことが可能です。
+                                浮いた管理費を修繕積立金やバリューアップ工事に回すことが可能です。<br />
+                                <span className="text-blue-600">※下部のシミュレーション設定と連動しています。</span>
                             </p>
                             
                             <a href="#simulation-graph" className="inline-flex items-center gap-2 bg-white text-blue-600 border border-blue-200 px-4 py-2 rounded-lg text-xs font-bold shadow-sm hover:bg-blue-100 hover:border-blue-300 transition-all">
@@ -700,12 +704,12 @@
                             <div className="text-slate-500 text-sm font-bold">削減総額：</div>
                             <div className="flex items-baseline gap-2">
                                 <span className="text-4xl md:text-6xl font-black tracking-tight text-blue-600">
-                                    {Math.round(savings).toLocaleString()}
+                                    {Math.round(displaySavings).toLocaleString()}
                                 </span>
                                 <span className="text-2xl md:text-3xl font-bold text-blue-600">万円</span>
                             </div>
                             <div className="text-lg font-bold text-red-600 mt-2">
-                                (年間平均: 約{Math.round(savings / 40).toLocaleString()}万円)
+                                (年間平均: 約{Math.round(displaySavings / 40).toLocaleString()}万円)
                             </div>
                         </div>
                     </div>
@@ -839,7 +843,7 @@
                 tankPumpReplaceCost, newPumpReplaceCost, tankElecYearly, newElecYearly,
                 tankRenewalCost, constructionCostManYen,
                 delayedStats,
-                renewalCount, renewalYears // 取得
+                renewalCount, renewalYears 
             } = simulation;
 
             // チェックボックス変更ハンドラ
@@ -1002,7 +1006,6 @@
                                     <tr className="bg-slate-100 text-slate-700">
                                         <th className="p-3 border border-slate-200 w-auto">項目 (40年間合計)</th>
                                         <th className="p-3 border border-slate-200 text-center w-24 md:w-36">受水槽方式</th>
-                                        {/* 幅を拡大: w-24 md:w-32 -> w-32 md:w-60 */}
                                         <th className="p-3 border border-slate-200 text-center w-32 md:w-60 bg-blue-50 text-blue-900">
                                             {rightColumnData.label}
                                         </th>
@@ -1177,7 +1180,12 @@
                                     <div className="bg-blue-600 text-white w-12 h-12 rounded-full flex items-center justify-center font-bold text-xl shadow-lg shadow-blue-100 flex-shrink-0">2</div>
                                     <h3 className="text-xl font-bold text-slate-800">削減コストを確認する</h3>
                                 </div>
-                                <SavingsSection savings={simulation.savings} />
+                                <SavingsSection 
+                                    savings={simulation.savings} 
+                                    delayedSavings={simulation.delayedSavings}
+                                    compareWithRenewal={compareWithRenewal}
+                                    renewalYear={renewalYear}
+                                />
                             </div>
 
                             <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
